@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Coelho Maluco</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
@@ -12,7 +12,7 @@
       font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #fff;
     }
     #gameWrap {
-      position: relative; width: 100%; height: 100%;
+      position: relative; width: 100vw; height: 100dvh;
       display: flex; align-items: center; justify-content: center;
       overflow: hidden;
       background: radial-gradient(circle at 50% 15%, #1d2f56, #050a14 80%);
@@ -24,7 +24,9 @@
     }
 
     #hud {
-      position: absolute; top: 10px; left: 12px; right: 12px;
+      position: absolute; top: 10px;
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
       display: flex; align-items: flex-start; justify-content: space-between;
       pointer-events: none; gap: 10px; z-index: 5;
     }
@@ -339,7 +341,9 @@
     #calibModal .victory-actions { flex-shrink: 0; }
 
     #touchControls {
-      position: absolute; bottom: 20px; left: 18px; right: 18px;
+      position: absolute; bottom: 20px;
+      left: max(18px, env(safe-area-inset-left));
+      right: max(18px, env(safe-area-inset-right));
       display: flex; justify-content: space-between; align-items: flex-end;
       pointer-events: none; z-index: 6;
     }
@@ -1480,27 +1484,27 @@
         if (muted || isAnyModalOpen() || state !== 'menu' || !menuAudioReady) return;
         const ac = getAudio(); if (!ac || !masterBus) return;
         try {
-          const t = ac.currentTime, step = menuStepIdx % MENU_OLD_GAMEPLAY_NOTES.length, freq = MENU_OLD_GAMEPLAY_NOTES[step], vs = voiceScale();
+          const t = ac.currentTime + 0.02, step = menuStepIdx % MENU_OLD_GAMEPLAY_NOTES.length, freq = MENU_OLD_GAMEPLAY_NOTES[step], vs = voiceScale();
           const osc = ac.createOscillator(), sub = ac.createOscillator(), shaper = ac.createWaveShaper();
-          shaper.curve = makeSoftClipCurve(2.0);
+          shaper.curve = makeSoftClipCurve(1.8);
           const filter = ac.createBiquadFilter(), gain = ac.createGain();
           osc.type = 'sawtooth'; sub.type = 'triangle'; osc.frequency.setValueAtTime(freq, t); sub.frequency.setValueAtTime(freq * 0.5, t);
           if (step % 4 === 2) osc.frequency.exponentialRampToValueAtTime(freq * 1.06, t + 0.14);
-          filter.type = 'lowpass'; filter.Q.setValueAtTime(1.2, t); filter.frequency.setValueAtTime(step % 8 === 6 ? 1240 : 740, t);
-          gain.gain.setValueAtTime(0.0008, t); gain.gain.linearRampToValueAtTime(0.072 * vs, t + 0.018); gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.23);
+          filter.type = 'lowpass'; filter.Q.setValueAtTime(1.1, t); filter.frequency.setValueAtTime(step % 8 === 6 ? 1120 : 680, t);
+          gain.gain.setValueAtTime(0.0008, t); gain.gain.linearRampToValueAtTime(0.056 * vs, t + 0.02); gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.23);
           osc.connect(shaper); sub.connect(shaper); shaper.connect(filter); filter.connect(gain); gain.connect(masterBus);
           osc.start(t); sub.start(t); osc.stop(t + 0.25); sub.stop(t + 0.25); trackVoice(osc, 0.25); trackVoice(sub, 0.25);
           if (step % 4 === 0) {
             const kick = ac.createOscillator(), kGain = ac.createGain();
             kick.type = 'sine'; kick.frequency.setValueAtTime(128, t); kick.frequency.exponentialRampToValueAtTime(42, t + 0.12);
-            kGain.gain.setValueAtTime(0.0008, t); kGain.gain.linearRampToValueAtTime(0.105 * vs, t + 0.008); kGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.15);
+            kGain.gain.setValueAtTime(0.0008, t); kGain.gain.linearRampToValueAtTime(0.082 * vs, t + 0.01); kGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.15);
             kick.connect(kGain); kGain.connect(masterBus); kick.start(t); kick.stop(t + 0.17); trackVoice(kick, 0.17);
           }
           if (step % 4 === 2 && noiseBuffer) {
             const snr = ac.createBufferSource(); snr.buffer = noiseBuffer;
-            const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(1550, t); bp.Q.setValueAtTime(0.9, t);
-            const sGain = ac.createGain(); sGain.gain.setValueAtTime(0.0008, t); sGain.gain.linearRampToValueAtTime(0.024 * vs, t + 0.006); sGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.085);
-            snr.connect(bp); bp.connect(sGain); sGain.connect(masterBus); snr.start(t); snr.stop(t + 0.1); trackVoice(snr, 0.1);
+            const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(1500, t); bp.Q.setValueAtTime(0.9, t);
+            const sGain = ac.createGain(); sGain.gain.setValueAtTime(0.0008, t); sGain.gain.linearRampToValueAtTime(0.017 * vs, t + 0.006); sGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.08);
+            snr.connect(bp); bp.connect(sGain); sGain.connect(masterBus); snr.start(t); snr.stop(t + 0.095); trackVoice(snr, 0.095);
           }
           menuStepIdx++;
         } catch (e) {}
@@ -1509,24 +1513,24 @@
         if (muted || isAnyModalOpen() || state !== 'playing' || !sceneReadyForBgm) return;
         const ac = getAudio(); if (!ac || !masterBus) return;
         try {
-          const t = ac.currentTime, step = bgmStep % GAMEPLAY_SEQ.length, note = GAMEPLAY_SEQ[step], vs = voiceScale();
+          const t = ac.currentTime + 0.04, step = bgmStep % GAMEPLAY_SEQ.length, note = GAMEPLAY_SEQ[step], vs = voiceScale();
           const bassOsc = ac.createOscillator(), bassFilter = ac.createBiquadFilter(), bassGain = ac.createGain();
           bassOsc.type = 'sawtooth'; bassOsc.frequency.setValueAtTime(note.bass, t);
           bassFilter.type = 'lowpass'; bassFilter.Q.setValueAtTime(1.1, t); bassFilter.frequency.setValueAtTime(note.accent ? 540 : 370, t);
           bassGain.gain.setValueAtTime(0.0008, t); bassGain.gain.linearRampToValueAtTime(0.064 * vs, t + 0.012); bassGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.21);
           bassOsc.connect(bassFilter); bassFilter.connect(bassGain); bassGain.connect(masterBus);
-          bassOsc.start(t); bassOsc.stop(t + 0.23); trackVoice(bassOsc, 0.23);
+          bassOsc.start(t); bassOsc.stop(t + 0.23); trackVoice(bassOsc, 0.27);
           if (step % 4 === 0) {
             const kick = ac.createOscillator(), kGain = ac.createGain();
             kick.type = 'sine'; kick.frequency.setValueAtTime(135, t); kick.frequency.exponentialRampToValueAtTime(44, t + 0.11);
             kGain.gain.setValueAtTime(0.0008, t); kGain.gain.linearRampToValueAtTime(0.092 * vs, t + 0.008); kGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.14);
-            kick.connect(kGain); kGain.connect(masterBus); kick.start(t); kick.stop(t + 0.16); trackVoice(kick, 0.16);
+            kick.connect(kGain); kGain.connect(masterBus); kick.start(t); kick.stop(t + 0.16); trackVoice(kick, 0.2);
           }
           if (noiseBuffer && step % 4 === 2) {
             const snr = ac.createBufferSource(); snr.buffer = noiseBuffer;
             const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(1650, t); bp.Q.setValueAtTime(0.95, t);
             const sGain = ac.createGain(); sGain.gain.setValueAtTime(0.0008, t); sGain.gain.linearRampToValueAtTime(0.025 * vs, t + 0.006); sGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.085);
-            snr.connect(bp); bp.connect(sGain); sGain.connect(masterBus); snr.start(t); snr.stop(t + 0.1); trackVoice(snr, 0.1);
+            snr.connect(bp); bp.connect(sGain); sGain.connect(masterBus); snr.start(t); snr.stop(t + 0.1); trackVoice(snr, 0.14);
           }
           bgmStep++;
         } catch (e) {}
@@ -1684,14 +1688,15 @@
         }
       });
 
-      try {
-        localStorage.removeItem('coelho_maluco_best');
-        localStorage.removeItem('coelho_maluco_best_time');
-        localStorage.removeItem('coelho_maluco_stage_select_unlocked');
-      } catch (e) {}
-
       let state = 'splash', currentLevel = 0, score = 0, carrotHeartCount = 0;
       let bestScore = 0, bestTimeSec = null, stageSelectUnlocked = false;
+      try {
+        bestScore = Number(localStorage.getItem('coelho_maluco_best')) || 0;
+        const savedTime = localStorage.getItem('coelho_maluco_best_time');
+        bestTimeSec = savedTime !== null ? Number(savedTime) : null;
+        stageSelectUnlocked = localStorage.getItem('coelho_maluco_stage_select_unlocked') === '1';
+      } catch (e) {}
+
       let cameraX = 0, shakeTimer = 0, hitstopTimer = 0, worldWidth = 3540, globalTime = 0;
       let phaseElapsed = 0, totalElapsed = 0, cloudTimer = CLOUD_INTERVAL, cloudDir = -1, cloudWarningTimer = 0, lockHintTimer = 0;
       let floatingClouds = [], particles = [], popups = [], bombs = [], explosions = [], levelData = null;
@@ -1717,16 +1722,27 @@
         return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
       }
       function evaluateEndRecords(isVictory) {
-        const beatScore = score > bestScore; if (beatScore) bestScore = score;
-        if (isVictory && (bestTimeSec === null || totalElapsed > bestTimeSec)) bestTimeSec = totalElapsed;
+        const beatScore = score > bestScore;
+        if (beatScore) {
+          bestScore = score;
+          try { localStorage.setItem('coelho_maluco_best', String(bestScore)); } catch (e) {}
+        }
+        if (isVictory && (bestTimeSec === null || totalElapsed > bestTimeSec)) {
+          bestTimeSec = totalElapsed;
+          try { localStorage.setItem('coelho_maluco_best_time', String(bestTimeSec)); } catch (e) {}
+        }
         let unlockedNow = false;
-        if (isVictory && player.lives >= player.maxLives && !stageSelectUnlocked) { stageSelectUnlocked = true; unlockedNow = true; }
+        if (isVictory && player.lives >= player.maxLives && !stageSelectUnlocked) {
+          stageSelectUnlocked = true;
+          unlockedNow = true;
+          try { localStorage.setItem('coelho_maluco_stage_select_unlocked', '1'); } catch (e) {}
+        }
         return { beatScore, unlockedNow };
       }
       function renderStageSelect() {
         menuBestScoreEl.textContent = String(bestScore).padStart(6, '0'); menuBestTimeEl.textContent = formatTime(bestTimeSec);
         stageButtons.forEach((btn, idx) => { const code = `1-${idx + 1}`; btn.disabled = !stageSelectUnlocked; btn.textContent = stageSelectUnlocked ? code : `🔒 ${code}`; });
-        stageHintEl.textContent = stageSelectUnlocked ? 'Seleção de fases desbloqueada nesta sessão! Escolha qualquer fase para jogar.' : 'Vença as 5 fases com 4/4 ❤️ para liberar a seleção de fases.';
+        stageHintEl.textContent = stageSelectUnlocked ? 'Seleção de fases desbloqueada! Escolha qualquer fase para jogar.' : 'Vença as 5 fases com 4/4 ❤️ para liberar a seleção de fases.';
       }
       function showEndScreen(isVictory, beatScore = false, unlockedNow = false) {
         stopGasHiss(); clearVictoryTimers(); victoryCardShown = false;
