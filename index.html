@@ -567,77 +567,37 @@
 
       const DIFFICULTY_PRESETS = {
         easy: {
-          label: 'Fácil',
-          gasCycle: 8.0,
-          gasScaleMult: 1.0,
-          gasHitboxMult: 1.0,
-          flyDrainPerSec: 20,
-          carrotStaminaGain: 50,
-          invulnSec: 2.4,
-          armSpeed: 88,
-          armScanDur: 1.45,
-          armLockDur: 2.45,
-          armCooldownMult: 1.5,
-          armInterleave: 0,
-          droneSpeedMult: 0.60,
-          droneDropMult: 1.8,
-          cloudSpeedMult: 0.68,
-          cloudWaveMult: 1.35
+          label: 'Fácil', gasCycle: 8.0, gasScaleMult: 1.0, gasHitboxMult: 1.0,
+          flyDrainPerSec: 20, carrotStaminaGain: 50, invulnSec: 2.4,
+          armSpeed: 88, armScanDur: 1.45, armLockDur: 2.45, armCooldownMult: 1.5, armInterleave: 0,
+          droneSpeedMult: 0.60, droneDropMult: 1.8, cloudSpeedMult: 0.68, cloudWaveMult: 1.35
         },
         medium: {
-          label: 'Moderado',
-          gasCycle: 5.8,
-          gasScaleMult: 1.0,
-          gasHitboxMult: 1.0,
-          flyDrainPerSec: 28,
-          carrotStaminaGain: 40,
-          invulnSec: 1.75,
-          armSpeed: 118,
-          armScanDur: 1.25,
-          armLockDur: 2.15,
-          armCooldownMult: 1.15,
-          armInterleave: 0,
-          droneSpeedMult: 0.92,
-          droneDropMult: 1.15,
-          cloudSpeedMult: 0.92,
-          cloudWaveMult: 1.15
+          label: 'Moderado', gasCycle: 5.8, gasScaleMult: 1.0, gasHitboxMult: 1.0,
+          flyDrainPerSec: 28, carrotStaminaGain: 40, invulnSec: 1.75,
+          armSpeed: 118, armScanDur: 1.25, armLockDur: 2.15, armCooldownMult: 1.15, armInterleave: 0,
+          droneSpeedMult: 0.92, droneDropMult: 1.15, cloudSpeedMult: 0.92, cloudWaveMult: 1.15
         },
         hard: {
-          label: 'Difícil',
-          gasCycle: 4.4,
-          gasScaleMult: 0.92,
-          gasHitboxMult: 1.0,
-          flyDrainPerSec: 35,
-          carrotStaminaGain: 35,
-          invulnSec: 1.5,
-          armSpeed: 148,
-          armScanDur: 0.95,
-          armLockDur: 1.7,
-          armCooldownMult: 0.88,
-          armInterleave: 0.25,
-          droneSpeedMult: 1.22,
-          droneDropMult: 0.82,
-          cloudSpeedMult: 1.18,
-          cloudWaveMult: 0.85
+          label: 'Difícil', gasCycle: 4.4, gasScaleMult: 0.92, gasHitboxMult: 1.0,
+          flyDrainPerSec: 35, carrotStaminaGain: 35, invulnSec: 1.5,
+          armSpeed: 148, armScanDur: 0.95, armLockDur: 1.7, armCooldownMult: 0.88, armInterleave: 0.25,
+          droneSpeedMult: 1.22, droneDropMult: 0.82, cloudSpeedMult: 1.18, cloudWaveMult: 0.85
         }
       };
       let currentDifficulty = 'medium';
       function getDiffPreset() { return DIFFICULTY_PRESETS[currentDifficulty] || DIFFICULTY_PRESETS.medium; }
 
       const BG_GRAD = ctx.createLinearGradient(0, 0, 0, H);
-      BG_GRAD.addColorStop(0, '#091124');
-      BG_GRAD.addColorStop(0.55, '#132449');
-      BG_GRAD.addColorStop(1, '#102920');
+      BG_GRAD.addColorStop(0, '#091124'); BG_GRAD.addColorStop(0.55, '#132449'); BG_GRAD.addColorStop(1, '#102920');
 
       const PIT_FOG_GRAD = ctx.createLinearGradient(0, PIT_Y - 35, 0, H);
-      PIT_FOG_GRAD.addColorStop(0, 'rgba(90, 255, 40, 0)');
-      PIT_FOG_GRAD.addColorStop(1, 'rgba(110, 255, 40, 0.55)');
+      PIT_FOG_GRAD.addColorStop(0, 'rgba(90, 255, 40, 0)'); PIT_FOG_GRAD.addColorStop(1, 'rgba(110, 255, 40, 0.55)');
 
       function createGlowStamp(size, innerColor, midColor) {
         const off = document.createElement('canvas');
         off.width = size; off.height = size;
-        const g = off.getContext('2d');
-        const r = size / 2;
+        const g = off.getContext('2d'), r = size / 2;
         const grad = g.createRadialGradient(r, r, r * 0.06, r, r, r);
         grad.addColorStop(0, innerColor); grad.addColorStop(0.55, midColor); grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
         g.fillStyle = grad; g.beginPath(); g.arc(r, r, r, 0, Math.PI * 2); g.fill();
@@ -747,25 +707,18 @@
           const req = el.requestFullscreen || el.webkitRequestFullscreen;
           if (req && !document.fullscreenElement) {
             Promise.resolve(req.call(el)).then(() => {
-              if (screen.orientation && screen.orientation.lock) {
-                screen.orientation.lock('landscape').catch(() => {});
-              }
+              if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
             }).catch(() => {});
-          } else if (screen.orientation && screen.orientation.lock) {
-            screen.orientation.lock('landscape').catch(() => {});
-          }
+          } else if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
         } catch (_) {}
       }
 
-      function syncDifficultyButtons() {
-        diffButtons.forEach((btn) => btn.classList.toggle('active', btn.dataset.diff === currentDifficulty));
-      }
+      function syncDifficultyButtons() { diffButtons.forEach((btn) => btn.classList.toggle('active', btn.dataset.diff === currentDifficulty)); }
       diffButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
           const next = btn.dataset.diff;
           if (!DIFFICULTY_PRESETS[next]) return;
-          currentDifficulty = next;
-          syncDifficultyButtons();
+          currentDifficulty = next; syncDifficultyButtons();
           if (state === 'menu' && levelData) loadLevel(currentLevel, true);
           else if (levelData) updateHUD();
         });
@@ -788,14 +741,8 @@
         });
       }
       function syncMuteButtons() {
-        if (modalMusicBtn) {
-          modalMusicBtn.classList.toggle('off', !musicEnabled);
-          modalMusicBtn.textContent = musicEnabled ? '🎵 Música: ON' : '🎵 Música: OFF';
-        }
-        if (modalSfxBtn) {
-          modalSfxBtn.classList.toggle('off', !sfxEnabled);
-          modalSfxBtn.textContent = sfxEnabled ? '🔊 Som: ON' : '🔇 Som: OFF';
-        }
+        if (modalMusicBtn) { modalMusicBtn.classList.toggle('off', !musicEnabled); modalMusicBtn.textContent = musicEnabled ? '🎵 Música: ON' : '🎵 Música: OFF'; }
+        if (modalSfxBtn) { modalSfxBtn.classList.toggle('off', !sfxEnabled); modalSfxBtn.textContent = sfxEnabled ? '🔊 Som: ON' : '🔇 Som: OFF'; }
       }
       function vibrateDevice(pattern) {
         if (!vibrationSupported || !vibrationEnabled) return;
@@ -950,15 +897,11 @@
 
       function fitCanvas() {
         const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        const ww = wrap.clientWidth || window.innerWidth;
-        const wh = wrap.clientHeight || window.innerHeight;
-        canvas.style.width = ww + 'px';
-        canvas.style.height = wh + 'px';
-        canvas.width = Math.round(W * dpr);
-        canvas.height = Math.round(H * dpr);
+        const ww = wrap.clientWidth || window.innerWidth, wh = wrap.clientHeight || window.innerHeight;
+        canvas.style.width = ww + 'px'; canvas.style.height = wh + 'px';
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'medium';
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'medium';
       }
       fitCanvas(); window.addEventListener('resize', fitCanvas);
 
@@ -973,10 +916,7 @@
       let musicEnabled = true, sfxEnabled = true, muted = false;
       let bgmTimer = null, bgmStep = 0, menuStepIdx = 0, victoryPlayed = false;
       let nextBgmTime = 0, nextMenuTime = 0;
-      const AUDIO_LOOKAHEAD_SEC = 0.14;
-      const AUDIO_SCHED_MS = 35;
-      const BGM_STEP_SEC = 0.225;
-      const MENU_STEP_SEC = 0.250;
+      const AUDIO_LOOKAHEAD_SEC = 0.14, AUDIO_SCHED_MS = 35, BGM_STEP_SEC = 0.225, MENU_STEP_SEC = 0.250;
       let menuPulseTimer = null, menuAudioReady = false, sceneReadyForBgm = false, pendingSceneFrame = false;
       let shutdownBoomGuard = 0, activeAudioVoices = 0;
       let gasAudio = { src: null, bp: null, lp: null, gain: null, activeKey: null };
@@ -1032,8 +972,7 @@
         if (cleanQueue.length > 0) scheduleCleanPump();
         splashScreen.classList.add('fade-out');
         startScreen.classList.remove('hidden');
-        state = 'menu';
-        armMenuAudioImmediate();
+        state = 'menu'; armMenuAudioImmediate();
         setTimeout(() => { splashScreen.classList.add('hidden'); }, 480);
       }
       splashLogoImg.addEventListener('error', () => {
@@ -1586,19 +1525,13 @@
         if (!musicEnabled || isAnyModalOpen() || state !== 'playing' || !sceneReadyForBgm) return;
         const ac = getAudio(); if (!ac || ac.state !== 'running') return;
         if (nextBgmTime < ac.currentTime) nextBgmTime = ac.currentTime + 0.04;
-        while (nextBgmTime < ac.currentTime + AUDIO_LOOKAHEAD_SEC) {
-          playBgmStep(nextBgmTime);
-          nextBgmTime += BGM_STEP_SEC;
-        }
+        while (nextBgmTime < ac.currentTime + AUDIO_LOOKAHEAD_SEC) { playBgmStep(nextBgmTime); nextBgmTime += BGM_STEP_SEC; }
       }
       function scheduleMenuLookahead() {
         if (!musicEnabled || isAnyModalOpen() || state !== 'menu' || !menuAudioReady) return;
         const ac = getAudio(); if (!ac || ac.state !== 'running') return;
         if (nextMenuTime < ac.currentTime) nextMenuTime = ac.currentTime + 0.04;
-        while (nextMenuTime < ac.currentTime + AUDIO_LOOKAHEAD_SEC) {
-          playMenuStep(nextMenuTime);
-          nextMenuTime += MENU_STEP_SEC;
-        }
+        while (nextMenuTime < ac.currentTime + AUDIO_LOOKAHEAD_SEC) { playMenuStep(nextMenuTime); nextMenuTime += MENU_STEP_SEC; }
       }
       function syncBgm() {
         if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
@@ -1607,13 +1540,11 @@
           if (!sceneReadyForBgm) return;
           clearMenuTimers(); setStartButtonPulsing(false);
           const ac = getAudio(); nextBgmTime = ac ? ac.currentTime + 0.04 : 0;
-          scheduleBgmLookahead();
-          bgmTimer = setInterval(scheduleBgmLookahead, AUDIO_SCHED_MS);
+          scheduleBgmLookahead(); bgmTimer = setInterval(scheduleBgmLookahead, AUDIO_SCHED_MS);
         } else if (state === 'menu') {
           if (!menuAudioReady) return;
           const ac = getAudio(); nextMenuTime = ac ? ac.currentTime + 0.04 : 0;
-          scheduleMenuLookahead();
-          bgmTimer = setInterval(scheduleMenuLookahead, AUDIO_SCHED_MS);
+          scheduleMenuLookahead(); bgmTimer = setInterval(scheduleMenuLookahead, AUDIO_SCHED_MS);
         } else if (state === 'win' && victoryCardShown && !victoryPlayed) {
           clearMenuTimers(); setStartButtonPulsing(false);
           if (playVictoryFanfare()) victoryPlayed = true;
@@ -1622,18 +1553,14 @@
 
       if (modalMusicBtn) {
         modalMusicBtn.addEventListener('click', () => {
-          musicEnabled = !musicEnabled;
-          muted = (!musicEnabled && !sfxEnabled);
-          syncMuteButtons();
+          musicEnabled = !musicEnabled; muted = (!musicEnabled && !sfxEnabled); syncMuteButtons();
           if (musicEnabled && state === 'win') victoryPlayed = false;
           if (!isAnyModalOpen()) syncBgm();
         });
       }
       if (modalSfxBtn) {
         modalSfxBtn.addEventListener('click', () => {
-          sfxEnabled = !sfxEnabled;
-          muted = (!musicEnabled && !sfxEnabled);
-          syncMuteButtons();
+          sfxEnabled = !sfxEnabled; muted = (!musicEnabled && !sfxEnabled); syncMuteButtons();
           if (!sfxEnabled) stopGasHiss();
         });
       }
@@ -2544,6 +2471,59 @@
         } catch (_) {}
         function pushBounded(arr, v, maxLen) { arr.push(v); if (arr.length > maxLen) arr.shift(); }
         function percentile(arr, q) { if (!arr.length) return 0; const sorted = [...arr].sort((a, b) => a - b); return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))]; }
+        function buildAdvisorReport(diagSnapshot) {
+          const f = diagSnapshot.fluidity || {};
+          const m = diagSnapshot.memory || null;
+          const issues = [];
+          const actions = [];
+
+          const avgFps = Number(f.avgFps || 0);
+          const p1Fps = Number(f.p1Fps || 0);
+          const maxFrameMs = Number(f.maxFrameMs || 0);
+          const longTasks = Number(f.longTasks || 0);
+          const clips = Number(diagSnapshot.clipCount || 0);
+          const hissSpikes = Number(diagSnapshot.hissSpikes || 0);
+
+          if (avgFps > 0 && avgFps < 35) {
+            issues.push('fps_baixo_persistente');
+            actions.push('reduzir_maxParticlesLimit_para_60_e_manter_dpr_ate_1_25');
+          }
+          if ((p1Fps > 0 && p1Fps < 18) || maxFrameMs > 120) {
+            issues.push('engasgo_severo_ou_long_task');
+            actions.push('evitar_alocacoes_em_loop_e_manter_skipGasGlowFrame_ativo_em_queda');
+          }
+          if (longTasks >= 3 && !issues.includes('engasgo_severo_ou_long_task')) {
+            issues.push('long_tasks_repetidas');
+            actions.push('revisar_processamento_de_sprites_e_timers_no_main_thread');
+          }
+          if (clips > 0 || (diagSnapshot.autoTrimGain && diagSnapshot.autoTrimGain < 0.65)) {
+            issues.push('saturacao_ou_auto_trim_de_audio');
+            actions.push('reduzir_ganho_base_do_master_bus_ou_limitar_vozes_simultaneas');
+          }
+          if (hissSpikes >= 5) {
+            issues.push('pico_agudo_ou_ruido_de_gas');
+            actions.push('suavizar_curva_do_gas_e_checar_stutterSync_nos_spikes');
+          }
+          if (m && m.heapLimitMB && m.usedHeapMB / m.heapLimitMB > 0.75) {
+            issues.push('pressao_alta_de_heap');
+            actions.push('encerrar_sessoes_longas_ou_reduzir_resolucao_de_sprites_em_cache');
+          }
+
+          let status = 'saudavel';
+          if (actions.length >= 3 || issues.includes('saturacao_ou_auto_trim_de_audio')) {
+            status = 'critico';
+          } else if (actions.length > 0) {
+            status = 'atencao';
+          }
+
+          return {
+            scope: 'local_session_only',
+            status,
+            issues,
+            recommendedActions: actions.length ? actions : ['nenhum_ajuste_urgente_detectado'],
+            healthScore: Math.max(0, Math.min(100, 100 - issues.length * 18 - (clips > 0 ? 15 : 0)))
+          };
+        }
         function ensureAnalyser() {
           if (!masterBus || !audioCtx || (s.wiredBus === masterBus && s.analyser)) return;
           try {
@@ -2596,16 +2576,26 @@
         function buildReport() {
           const ft = s.frameMsList, ut = s.updateMsList, rt = s.renderMsList;
           const avgFrame = ft.length ? ft.reduce((a, b) => a + b, 0) / ft.length : 0, avgUpd = ut.length ? ut.reduce((a, b) => a + b, 0) / ut.length : 0, avgRnd = rt.length ? rt.reduce((a, b) => a + b, 0) / rt.length : 0, p99Frame = percentile(ft, 0.99);
+          const avgFps = avgFrame ? Number((1000 / avgFrame).toFixed(1)) : 0;
+          const p1Fps = p99Frame ? Number((1000 / p99Frame).toFixed(1)) : 0;
           const summary = {};
           for (const [k, v] of Object.entries(s.buckets)) {
             const n = Math.max(1, v.samples), avgF = v.sumFrameMs / n;
             summary[k] = { samples: v.samples, avgFps: avgF ? Number((1000 / avgF).toFixed(1)) : 0, avgFrameMs: Number(avgF.toFixed(1)), maxFrameMs: Number(v.maxFrameMs.toFixed(1)), jankFrames: v.jankFrames, avgUpdateMs: Number((v.sumUpdateMs / n).toFixed(2)), avgRenderMs: Number((v.sumRenderMs / n).toFixed(2)), avgRatio: Number((v.sumRatio / n).toFixed(2)), maxRatio: Number(v.maxRatio.toFixed(2)), avgPeak: Number((v.sumPeak / n).toFixed(2)), clips: v.clips, spikes: v.spikes, maxEntities: v.maxEntities, maxParticles: v.maxParticles, maxDrones: v.maxDrones };
           }
           const mem = performance.memory ? { usedHeapMB: Number((performance.memory.usedJSHeapSize / 1048576).toFixed(1)), totalHeapMB: Number((performance.memory.totalJSHeapSize / 1048576).toFixed(1)), heapLimitMB: Number((performance.memory.jsHeapSizeLimit / 1048576).toFixed(1)) } : null;
+          const advisor = buildAdvisorReport({
+            fluidity: { avgFps, p1Fps, maxFrameMs: s.maxFrameMs, longTasks: s.longTasks },
+            memory: mem,
+            clipCount: s.clipCount,
+            hissSpikes: s.hissSpikes,
+            autoTrimGain
+          });
           return JSON.stringify({
             elapsedSec: Number(((performance.now() - s.sessionStartMs) / 1000).toFixed(1)), difficulty: currentDifficulty, sampleRate: audioCtx ? audioCtx.sampleRate : null, muted, musicEnabled, sfxEnabled, autoTrimGain, maxParticlesLimit, vaultAttempts, vaultLocked, easterEggBypassActive,
+            advisor,
             maxRatio: Number(s.maxRatio.toFixed(2)), maxPeak: Number(s.maxPeak.toFixed(2)), clipCount: s.clipCount, hissSpikes: s.hissSpikes,
-            fluidity: { avgFps: avgFrame ? Number((1000 / avgFrame).toFixed(1)) : 0, p1Fps: p99Frame ? Number((1000 / p99Frame).toFixed(1)) : 0, avgFrameMs: Number(avgFrame.toFixed(1)), p95FrameMs: Number(percentile(ft, 0.95).toFixed(1)), p99FrameMs: Number(p99Frame.toFixed(1)), maxFrameMs: Number(s.maxFrameMs.toFixed(1)), jankFrames: s.jankFrames, severeStutters: s.severeStutters, droppedFramesEst: s.droppedFramesEst, longTasks: s.longTasks },
+            fluidity: { avgFps, p1Fps, avgFrameMs: Number(avgFrame.toFixed(1)), p95FrameMs: Number(percentile(ft, 0.95).toFixed(1)), p99FrameMs: Number(p99Frame.toFixed(1)), maxFrameMs: Number(s.maxFrameMs.toFixed(1)), jankFrames: s.jankFrames, severeStutters: s.severeStutters, droppedFramesEst: s.droppedFramesEst, longTasks: s.longTasks },
             estrometry: { avgUpdateMs: Number(avgUpd.toFixed(2)), avgRenderMs: Number(avgRnd.toFixed(2)), peakEntities: s.peakEntities, peakParticles: s.peakParticles, peakDrones: s.peakDrones, peakPipeSources: s.peakPipeSources, peakAudioVoices: s.peakAudioVoices },
             memory: mem, summaryByPhase: summary, topSpikes: s.spikes.slice(0, 12), timeline1s: s.timeline1s
           }, null, 2);
