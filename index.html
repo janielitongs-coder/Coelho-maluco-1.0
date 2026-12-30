@@ -972,6 +972,11 @@
       let audioCtx = null, noiseBuffer = null, masterBus = null, masterOutGain = null, autoTrimGain = 0.72;
       let musicEnabled = true, sfxEnabled = true, muted = false;
       let bgmTimer = null, bgmStep = 0, menuStepIdx = 0, victoryPlayed = false;
+      let nextBgmTime = 0, nextMenuTime = 0;
+      const AUDIO_LOOKAHEAD_SEC = 0.14;
+      const AUDIO_SCHED_MS = 35;
+      const BGM_STEP_SEC = 0.225;
+      const MENU_STEP_SEC = 0.250;
       let menuPulseTimer = null, menuAudioReady = false, sceneReadyForBgm = false, pendingSceneFrame = false;
       let shutdownBoomGuard = 0, activeAudioVoices = 0;
       let gasAudio = { src: null, bp: null, lp: null, gain: null, activeKey: null };
@@ -1012,6 +1017,7 @@
         for (let i = 0; i < n; i++) { const x = (i * 2) / n - 1; curve[i] = Math.tanh(x * drive) / norm; }
         return curve;
       }
+      const MENU_SOFT_CLIP_CURVE = makeSoftClipCurve(2.0);
       function clearMenuTimers() { if (menuPulseTimer) { clearTimeout(menuPulseTimer); menuPulseTimer = null; } }
       function setStartButtonPulsing(active) { if (startBtnEl) startBtnEl.classList.toggle('pulse-ready', Boolean(active)); }
       function armMenuAudioImmediate() {
@@ -1498,13 +1504,14 @@
           sub.connect(subGain); subGain.connect(masterBus); sub.start(now); sub.stop(now + 0.65); trackVoice(sub, 0.65);
         } catch (e) {}
       }
-      function playMenuStep() {
+      function playMenuStep(when) {
         if (!musicEnabled || isAnyModalOpen() || state !== 'menu' || !menuAudioReady) return;
         const ac = getAudio(); if (!ac || !masterBus) return;
         try {
-          const t = ac.currentTime, step = menuStepIdx % MENU_OLD_GAMEPLAY_NOTES.length, freq = MENU_OLD_GAMEPLAY_NOTES[step], vs = voiceScale();
+          const t = (typeof when === 'number') ? when : ac.currentTime;
+          const step = menuStepIdx % MENU_OLD_GAMEPLAY_NOTES.length, freq = MENU_OLD_GAMEPLAY_NOTES[step], vs = voiceScale();
           const osc = ac.createOscillator(), sub = ac.createOscillator(), shaper = ac.createWaveShaper();
-          shaper.curve = makeSoftClipCurve(2.0);
+          shaper.curve = MENU_SOFT_CLIP_CURVE;
           const filter = ac.createBiquadFilter(), gain = ac.createGain();
           osc.type = 'sawtooth'; sub.type = 'triangle'; osc.frequency.setValueAtTime(freq, t); sub.frequency.setValueAtTime(freq * 0.5, t);
           if (step % 4 === 2) osc.frequency.exponentialRampToValueAtTime(freq * 1.06, t + 0.14);
@@ -1527,11 +1534,12 @@
           menuStepIdx++;
         } catch (e) {}
       }
-      function playBgmStep() {
+      function playBgmStep(when) {
         if (!musicEnabled || isAnyModalOpen() || state !== 'playing' || !sceneReadyForBgm) return;
         const ac = getAudio(); if (!ac || !masterBus) return;
         try {
-          const t = ac.currentTime, step = bgmStep % GAMEPLAY_SEQ.length, note = GAMEPLAY_SEQ[step], vs = voiceScale();
+          const t = (typeof when === 'number') ? when : ac.currentTime;
+          const step = bgmStep % GAMEPLAY_SEQ.length, note = GAMEPLAY_SEQ[step], vs = voiceScale();
           const bassOsc = ac.createOscillator(), bassFilter = ac.createBiquadFilter(), bassGain = ac.createGain();
           bassOsc.type = 'sawtooth'; bassOsc.frequency.setValueAtTime(note.bass, t);
           bassFilter.type = 'lowpass'; bassFilter.Q.setValueAtTime(1.1, t); bassFilter.frequency.setValueAtTime(note.accent ? 540 : 370, t);
@@ -1574,15 +1582,38 @@
           return true;
         } catch (e) { return false; }
       }
+      function scheduleBgmLookahead() {
+        if (!musicEnabled || isAnyModalOpen() || state !== 'playing' || !sceneReadyForBgm) return;
+        const ac = getAudio(); if (!ac || ac.state !== 'running') return;
+        if (nextBgmTime < ac.currentTime) nextBgmTime = ac.currentTime + 0.04;
+        while (nextBgmTime < ac.currentTime + AUDIO_LOOKAHEAD_SEC) {
+          playBgmStep(nextBgmTime);
+          nextBgmTime += BGM_STEP_SEC;
+        }
+      }
+      function scheduleMenuLookahead() {
+        if (!musicEnabled || isAnyModalOpen() || state !== 'menu' || !menuAudioReady) return;
+        const ac = getAudio(); if (!ac || ac.state !== 'running') return;
+        if (nextMenuTime < ac.currentTime) nextMenuTime = ac.currentTime + 0.04;
+        while (nextMenuTime < ac.currentTime + AUDIO_LOOKAHEAD_SEC) {
+          playMenuStep(nextMenuTime);
+          nextMenuTime += MENU_STEP_SEC;
+        }
+      }
       function syncBgm() {
         if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
         if (!musicEnabled || isAnyModalOpen()) return;
         if (state === 'playing') {
           if (!sceneReadyForBgm) return;
-          clearMenuTimers(); setStartButtonPulsing(false); playBgmStep(); bgmTimer = setInterval(playBgmStep, 225);
+          clearMenuTimers(); setStartButtonPulsing(false);
+          const ac = getAudio(); nextBgmTime = ac ? ac.currentTime + 0.04 : 0;
+          scheduleBgmLookahead();
+          bgmTimer = setInterval(scheduleBgmLookahead, AUDIO_SCHED_MS);
         } else if (state === 'menu') {
           if (!menuAudioReady) return;
-          playMenuStep(); bgmTimer = setInterval(playMenuStep, 250);
+          const ac = getAudio(); nextMenuTime = ac ? ac.currentTime + 0.04 : 0;
+          scheduleMenuLookahead();
+          bgmTimer = setInterval(scheduleMenuLookahead, AUDIO_SCHED_MS);
         } else if (state === 'win' && victoryCardShown && !victoryPlayed) {
           clearMenuTimers(); setStartButtonPulsing(false);
           if (playVictoryFanfare()) victoryPlayed = true;
