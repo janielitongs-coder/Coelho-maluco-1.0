@@ -12,7 +12,8 @@
       font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #fff;
     }
     #gameWrap {
-      position: relative; width: 100vw; height: 100dvh;
+      position: fixed; inset: 0;
+      width: 100vw; height: 100dvh;
       display: flex; align-items: center; justify-content: center;
       overflow: hidden;
       background: radial-gradient(circle at 50% 15%, #1d2f56, #050a14 80%);
@@ -24,7 +25,8 @@
     }
 
     #hud {
-      position: absolute; top: 10px;
+      position: absolute;
+      top: max(10px, env(safe-area-inset-top));
       left: max(12px, env(safe-area-inset-left));
       right: max(12px, env(safe-area-inset-right));
       display: flex; align-items: flex-start; justify-content: space-between;
@@ -102,7 +104,9 @@
       100% { opacity: 0; transform: translate3d(0, 0, 0) scale(1.04); }
     }
     .splash-skip {
-      position: absolute; right: 16px; bottom: 16px;
+      position: absolute;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
       background: rgba(8, 15, 30, 0.78);
       border: 1px solid rgba(148, 178, 232, 0.45);
       color: #e2e8f0; border-radius: 10px;
@@ -113,7 +117,8 @@
     .overlay {
       position: absolute; inset: 0;
       display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-      padding: 20px 18px 28px; text-align: center; z-index: 10;
+      padding: 20px max(18px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+      text-align: center; z-index: 10;
       background-color: #060b16;
       background-image: linear-gradient(180deg, rgba(6,11,22,0.32) 0%, rgba(6,11,22,0.68) 52%, rgba(6,11,22,0.96) 100%), url('capa.jpg');
       background-size: cover; background-position: center;
@@ -341,7 +346,8 @@
     #calibModal .victory-actions { flex-shrink: 0; }
 
     #touchControls {
-      position: absolute; bottom: 20px;
+      position: absolute;
+      bottom: max(20px, env(safe-area-inset-bottom));
       left: max(18px, env(safe-area-inset-left));
       right: max(18px, env(safe-area-inset-right));
       display: flex; justify-content: space-between; align-items: flex-end;
@@ -505,7 +511,8 @@
       <div class="victory-card">
         <h2 id="pauseTitle">Menu da Fase</h2>
         <div class="victory-row"><span>Dificuldade</span><span id="pauseDiff">1-1 • Moderado</span></div>
-        <div class="victory-row"><span>Áudio</span><button class="vibe-btn" id="modalMuteBtn" type="button">🔊 Som: ON</button></div>
+        <div class="victory-row"><span>Música</span><button class="vibe-btn" id="modalMusicBtn" type="button">🎵 Música: ON</button></div>
+        <div class="victory-row"><span>Efeitos do jogo</span><button class="vibe-btn" id="modalSfxBtn" type="button">🔊 Som: ON</button></div>
         <div class="victory-row"><span>Vibração</span><button class="vibe-btn" id="modalVibeBtn" type="button">📳 Vibração: ON</button></div>
         <p style="margin-top:10px;font-size:12px;color:#cbd5e1;text-shadow:none;">
           Acessibilidade: toque na base (◀ ▶ e PULO/VOAR) ou teclado (WASD/Setas + Espaço). E para o terminal do cofre.
@@ -551,7 +558,7 @@
       const wrap = document.getElementById('gameWrap');
       const canvas = document.getElementById('game');
       const ctx = canvas.getContext('2d');
-      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'medium';
 
       const W = 1280, H = 720, CEILING_Y = 92, PIT_Y = 665;
       const BASE_PARTICLES = 120, LOW_PARTICLES = 60;
@@ -670,7 +677,8 @@
       const hudMenuBtn = document.getElementById('hudMenuBtn');
       const pauseModal = document.getElementById('pauseModal');
       const pauseDiffEl = document.getElementById('pauseDiff');
-      const modalMuteBtn = document.getElementById('modalMuteBtn');
+      const modalMusicBtn = document.getElementById('modalMusicBtn');
+      const modalSfxBtn = document.getElementById('modalSfxBtn');
       const modalVibeBtn = document.getElementById('modalVibeBtn');
       const resumeBtn = document.getElementById('resumeBtn');
       const modalMainMenuBtn = document.getElementById('modalMainMenuBtn');
@@ -780,9 +788,14 @@
         });
       }
       function syncMuteButtons() {
-        if (!modalMuteBtn) return;
-        modalMuteBtn.classList.toggle('off', muted);
-        modalMuteBtn.textContent = muted ? '🔇 Som: OFF' : '🔊 Som: ON';
+        if (modalMusicBtn) {
+          modalMusicBtn.classList.toggle('off', !musicEnabled);
+          modalMusicBtn.textContent = musicEnabled ? '🎵 Música: ON' : '🎵 Música: OFF';
+        }
+        if (modalSfxBtn) {
+          modalSfxBtn.classList.toggle('off', !sfxEnabled);
+          modalSfxBtn.textContent = sfxEnabled ? '🔊 Som: ON' : '🔇 Som: OFF';
+        }
       }
       function vibrateDevice(pattern) {
         if (!vibrationSupported || !vibrationEnabled) return;
@@ -936,7 +949,7 @@
       }
 
       function fitCanvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         const ww = wrap.clientWidth || window.innerWidth;
         const wh = wrap.clientHeight || window.innerHeight;
         canvas.style.width = ww + 'px';
@@ -945,7 +958,7 @@
         canvas.height = Math.round(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
+        ctx.imageSmoothingQuality = 'medium';
       }
       fitCanvas(); window.addEventListener('resize', fitCanvas);
 
@@ -956,7 +969,8 @@
         ctx.arcTo(x, y, x + w, y, radius); ctx.closePath();
       }
 
-      let audioCtx = null, noiseBuffer = null, masterBus = null, masterOutGain = null, autoTrimGain = 0.72, muted = false;
+      let audioCtx = null, noiseBuffer = null, masterBus = null, masterOutGain = null, autoTrimGain = 0.72;
+      let musicEnabled = true, sfxEnabled = true, muted = false;
       let bgmTimer = null, bgmStep = 0, menuStepIdx = 0, victoryPlayed = false;
       let menuPulseTimer = null, menuAudioReady = false, sceneReadyForBgm = false, pendingSceneFrame = false;
       let shutdownBoomGuard = 0, activeAudioVoices = 0;
@@ -1043,7 +1057,7 @@
       }
 
       function updateNearestGasHiss() {
-        if (muted || isAnyModalOpen() || state !== 'playing' || !sceneReadyForBgm || !levelData || levelData.stageShutdown || !noiseBuffer) { stopGasHiss(); return; }
+        if (!sfxEnabled || isAnyModalOpen() || state !== 'playing' || !sceneReadyForBgm || !levelData || levelData.stageShutdown || !noiseBuffer) { stopGasHiss(); return; }
         const px = player.x + player.w / 2, py = player.y + player.h / 2;
         let nearest = null, bestDist = 640;
         const scanList = (list, isFloor) => {
@@ -1113,7 +1127,7 @@
       function closeVaultModal() {
         if (!vaultModalOpen) return;
         vaultModalOpen = false; vaultModal.classList.add('hidden'); syncTouchControls();
-        if (state === 'playing' && !isAnyModalOpen() && !muted) syncBgm();
+        if (state === 'playing' && !isAnyModalOpen() && musicEnabled) syncBgm();
       }
       function copyTextWithFallback(text) {
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -1204,7 +1218,7 @@
         calibModalOpen = false;
         if (calibRAF) { cancelAnimationFrame(calibRAF); calibRAF = null; }
         calibModal.classList.add('hidden'); syncTouchControls();
-        if (state === 'playing' && !isAnyModalOpen() && !muted) syncBgm();
+        if (state === 'playing' && !isAnyModalOpen() && musicEnabled) syncBgm();
       }
       function openAudioReportModal() {
         if (reportModalOpen) return;
@@ -1225,7 +1239,7 @@
         if (!reportModalOpen) return;
         reportModalOpen = false; reportModal.classList.add('hidden'); reportStatus.textContent = '';
         syncTouchControls();
-        if (state === 'playing' && !isAnyModalOpen() && !muted) syncBgm();
+        if (state === 'playing' && !isAnyModalOpen() && musicEnabled) syncBgm();
       }
       function applyFactoryShutdown(fromEasterEgg = false) {
         if (!levelData) return;
@@ -1267,7 +1281,7 @@
       function closePauseModal() {
         if (!pausedByMenu) return;
         pausedByMenu = false; pauseModal.classList.add('hidden'); syncTouchControls();
-        if (state === 'playing' && !isAnyModalOpen() && !muted) syncBgm();
+        if (state === 'playing' && !isAnyModalOpen() && musicEnabled) syncBgm();
       }
 
       function startPlayingSession(stageIdx = 0, resetRun = true) {
@@ -1382,7 +1396,7 @@
       }
 
       function getAudio() {
-        if (muted) return null;
+        if (!musicEnabled && !sfxEnabled) return null;
         try {
           if (!audioCtx || audioCtx.state === 'closed') {
             const AC = window.AudioContext || window.webkitAudioContext;
@@ -1416,6 +1430,7 @@
       }
 
       function playTone(freq, dur, type = 'square', vol = 0.08, slideTo = null) {
+        if (!sfxEnabled) return;
         const ac = getAudio(); if (!ac || !masterBus) return;
         try {
           const t = ac.currentTime, osc = ac.createOscillator(), gain = ac.createGain(), scaledVol = vol * voiceScale();
@@ -1426,6 +1441,7 @@
         } catch (e) {}
       }
       function playLaserCharge() {
+        if (!sfxEnabled) return;
         const ac = getAudio(); if (!ac || !masterBus) return;
         try {
           const t = ac.currentTime, osc = ac.createOscillator(), harm = ac.createOscillator(), lp = ac.createBiquadFilter(), gain = ac.createGain();
@@ -1439,6 +1455,7 @@
         } catch (e) {}
       }
       function playExplosion(intensity = 1) {
+        if (!sfxEnabled) return;
         const ac = getAudio(); if (!ac || !masterBus) return;
         try {
           const t = ac.currentTime, k = Math.max(0.4, Math.min(1.6, intensity)), dur = 0.44 + k * 0.24, vs = voiceScale();
@@ -1456,7 +1473,8 @@
         } catch (e) {}
       }
       function playShutdownBoom(droneCount = 1) {
-        const ac = getAudio(); if (!ac || !masterBus || muted) return;
+        if (!sfxEnabled) return;
+        const ac = getAudio(); if (!ac || !masterBus) return;
         const now = ac.currentTime; if (now < shutdownBoomGuard) return; shutdownBoomGuard = now + 1.2;
         try {
           const scale = Math.max(0.75, Math.min(1.35, 0.8 + droneCount * 0.06)), dur = 0.78;
@@ -1481,61 +1499,62 @@
         } catch (e) {}
       }
       function playMenuStep() {
-        if (muted || isAnyModalOpen() || state !== 'menu' || !menuAudioReady) return;
+        if (!musicEnabled || isAnyModalOpen() || state !== 'menu' || !menuAudioReady) return;
         const ac = getAudio(); if (!ac || !masterBus) return;
         try {
-          const t = ac.currentTime + 0.02, step = menuStepIdx % MENU_OLD_GAMEPLAY_NOTES.length, freq = MENU_OLD_GAMEPLAY_NOTES[step], vs = voiceScale();
+          const t = ac.currentTime, step = menuStepIdx % MENU_OLD_GAMEPLAY_NOTES.length, freq = MENU_OLD_GAMEPLAY_NOTES[step], vs = voiceScale();
           const osc = ac.createOscillator(), sub = ac.createOscillator(), shaper = ac.createWaveShaper();
-          shaper.curve = makeSoftClipCurve(1.8);
+          shaper.curve = makeSoftClipCurve(2.0);
           const filter = ac.createBiquadFilter(), gain = ac.createGain();
           osc.type = 'sawtooth'; sub.type = 'triangle'; osc.frequency.setValueAtTime(freq, t); sub.frequency.setValueAtTime(freq * 0.5, t);
           if (step % 4 === 2) osc.frequency.exponentialRampToValueAtTime(freq * 1.06, t + 0.14);
-          filter.type = 'lowpass'; filter.Q.setValueAtTime(1.1, t); filter.frequency.setValueAtTime(step % 8 === 6 ? 1120 : 680, t);
-          gain.gain.setValueAtTime(0.0008, t); gain.gain.linearRampToValueAtTime(0.056 * vs, t + 0.02); gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.23);
+          filter.type = 'lowpass'; filter.Q.setValueAtTime(1.2, t); filter.frequency.setValueAtTime(step % 8 === 6 ? 1240 : 740, t);
+          gain.gain.setValueAtTime(0.0008, t); gain.gain.linearRampToValueAtTime(0.072 * vs, t + 0.018); gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.23);
           osc.connect(shaper); sub.connect(shaper); shaper.connect(filter); filter.connect(gain); gain.connect(masterBus);
           osc.start(t); sub.start(t); osc.stop(t + 0.25); sub.stop(t + 0.25); trackVoice(osc, 0.25); trackVoice(sub, 0.25);
           if (step % 4 === 0) {
             const kick = ac.createOscillator(), kGain = ac.createGain();
             kick.type = 'sine'; kick.frequency.setValueAtTime(128, t); kick.frequency.exponentialRampToValueAtTime(42, t + 0.12);
-            kGain.gain.setValueAtTime(0.0008, t); kGain.gain.linearRampToValueAtTime(0.082 * vs, t + 0.01); kGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.15);
+            kGain.gain.setValueAtTime(0.0008, t); kGain.gain.linearRampToValueAtTime(0.105 * vs, t + 0.008); kGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.15);
             kick.connect(kGain); kGain.connect(masterBus); kick.start(t); kick.stop(t + 0.17); trackVoice(kick, 0.17);
           }
           if (step % 4 === 2 && noiseBuffer) {
             const snr = ac.createBufferSource(); snr.buffer = noiseBuffer;
-            const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(1500, t); bp.Q.setValueAtTime(0.9, t);
-            const sGain = ac.createGain(); sGain.gain.setValueAtTime(0.0008, t); sGain.gain.linearRampToValueAtTime(0.017 * vs, t + 0.006); sGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.08);
-            snr.connect(bp); bp.connect(sGain); sGain.connect(masterBus); snr.start(t); snr.stop(t + 0.095); trackVoice(snr, 0.095);
+            const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(1550, t); bp.Q.setValueAtTime(0.9, t);
+            const sGain = ac.createGain(); sGain.gain.setValueAtTime(0.0008, t); sGain.gain.linearRampToValueAtTime(0.024 * vs, t + 0.006); sGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.085);
+            snr.connect(bp); bp.connect(sGain); sGain.connect(masterBus); snr.start(t); snr.stop(t + 0.1); trackVoice(snr, 0.1);
           }
           menuStepIdx++;
         } catch (e) {}
       }
       function playBgmStep() {
-        if (muted || isAnyModalOpen() || state !== 'playing' || !sceneReadyForBgm) return;
+        if (!musicEnabled || isAnyModalOpen() || state !== 'playing' || !sceneReadyForBgm) return;
         const ac = getAudio(); if (!ac || !masterBus) return;
         try {
-          const t = ac.currentTime + 0.04, step = bgmStep % GAMEPLAY_SEQ.length, note = GAMEPLAY_SEQ[step], vs = voiceScale();
+          const t = ac.currentTime, step = bgmStep % GAMEPLAY_SEQ.length, note = GAMEPLAY_SEQ[step], vs = voiceScale();
           const bassOsc = ac.createOscillator(), bassFilter = ac.createBiquadFilter(), bassGain = ac.createGain();
           bassOsc.type = 'sawtooth'; bassOsc.frequency.setValueAtTime(note.bass, t);
           bassFilter.type = 'lowpass'; bassFilter.Q.setValueAtTime(1.1, t); bassFilter.frequency.setValueAtTime(note.accent ? 540 : 370, t);
           bassGain.gain.setValueAtTime(0.0008, t); bassGain.gain.linearRampToValueAtTime(0.064 * vs, t + 0.012); bassGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.21);
           bassOsc.connect(bassFilter); bassFilter.connect(bassGain); bassGain.connect(masterBus);
-          bassOsc.start(t); bassOsc.stop(t + 0.23); trackVoice(bassOsc, 0.27);
+          bassOsc.start(t); bassOsc.stop(t + 0.23); trackVoice(bassOsc, 0.23);
           if (step % 4 === 0) {
             const kick = ac.createOscillator(), kGain = ac.createGain();
             kick.type = 'sine'; kick.frequency.setValueAtTime(135, t); kick.frequency.exponentialRampToValueAtTime(44, t + 0.11);
             kGain.gain.setValueAtTime(0.0008, t); kGain.gain.linearRampToValueAtTime(0.092 * vs, t + 0.008); kGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.14);
-            kick.connect(kGain); kGain.connect(masterBus); kick.start(t); kick.stop(t + 0.16); trackVoice(kick, 0.2);
+            kick.connect(kGain); kGain.connect(masterBus); kick.start(t); kick.stop(t + 0.16); trackVoice(kick, 0.16);
           }
           if (noiseBuffer && step % 4 === 2) {
             const snr = ac.createBufferSource(); snr.buffer = noiseBuffer;
             const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(1650, t); bp.Q.setValueAtTime(0.95, t);
             const sGain = ac.createGain(); sGain.gain.setValueAtTime(0.0008, t); sGain.gain.linearRampToValueAtTime(0.025 * vs, t + 0.006); sGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.085);
-            snr.connect(bp); bp.connect(sGain); sGain.connect(masterBus); snr.start(t); snr.stop(t + 0.1); trackVoice(snr, 0.14);
+            snr.connect(bp); bp.connect(sGain); sGain.connect(masterBus); snr.start(t); snr.stop(t + 0.1); trackVoice(snr, 0.1);
           }
           bgmStep++;
         } catch (e) {}
       }
       function playVictoryFanfare() {
+        if (!musicEnabled) return false;
         const ac = getAudio(); if (!ac || !masterBus) return false;
         try {
           const base = ac.currentTime;
@@ -1557,7 +1576,7 @@
       }
       function syncBgm() {
         if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
-        if (muted || isAnyModalOpen()) return;
+        if (!musicEnabled || isAnyModalOpen()) return;
         if (state === 'playing') {
           if (!sceneReadyForBgm) return;
           clearMenuTimers(); setStartButtonPulsing(false); playBgmStep(); bgmTimer = setInterval(playBgmStep, 225);
@@ -1570,14 +1589,25 @@
         }
       }
 
-      modalMuteBtn.addEventListener('click', () => {
-        muted = !muted; syncMuteButtons();
-        if (muted) stopGasHiss();
-        if (!muted && state === 'win') victoryPlayed = false;
-        if (!isAnyModalOpen()) syncBgm();
-      });
+      if (modalMusicBtn) {
+        modalMusicBtn.addEventListener('click', () => {
+          musicEnabled = !musicEnabled;
+          muted = (!musicEnabled && !sfxEnabled);
+          syncMuteButtons();
+          if (musicEnabled && state === 'win') victoryPlayed = false;
+          if (!isAnyModalOpen()) syncBgm();
+        });
+      }
+      if (modalSfxBtn) {
+        modalSfxBtn.addEventListener('click', () => {
+          sfxEnabled = !sfxEnabled;
+          muted = (!musicEnabled && !sfxEnabled);
+          syncMuteButtons();
+          if (!sfxEnabled) stopGasHiss();
+        });
+      }
       window.addEventListener('pointerdown', () => {
-        if (muted || isAnyModalOpen()) return;
+        if (!musicEnabled || isAnyModalOpen()) return;
         const ac = getAudio(); if (!ac) return;
         const tryUnlock = () => {
           if (state === 'menu' && menuAudioReady && !bgmTimer) syncBgm();
@@ -1590,8 +1620,8 @@
         if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
         setTimeout(() => {
           fitCanvas();
-          if (!muted && !isAnyModalOpen() && state === 'playing' && sceneReadyForBgm) syncBgm();
-          if (!muted && !isAnyModalOpen() && state === 'menu' && menuAudioReady) syncBgm();
+          if (musicEnabled && !isAnyModalOpen() && state === 'playing' && sceneReadyForBgm) syncBgm();
+          if (musicEnabled && !isAnyModalOpen() && state === 'menu' && menuAudioReady) syncBgm();
         }, 450);
       });
 
@@ -1684,19 +1714,18 @@
           if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
         } else {
           lastTime = 0; frameBufferStreak = 0; skipGasGlowFrame = false;
-          if (!muted && !isAnyModalOpen()) syncBgm();
+          if (musicEnabled && !isAnyModalOpen()) syncBgm();
         }
       });
 
-      let state = 'splash', currentLevel = 0, score = 0, carrotHeartCount = 0;
-      let bestScore = 0, bestTimeSec = null, stageSelectUnlocked = false;
       try {
-        bestScore = Number(localStorage.getItem('coelho_maluco_best')) || 0;
-        const savedTime = localStorage.getItem('coelho_maluco_best_time');
-        bestTimeSec = savedTime !== null ? Number(savedTime) : null;
-        stageSelectUnlocked = localStorage.getItem('coelho_maluco_stage_select_unlocked') === '1';
+        localStorage.removeItem('coelho_maluco_best');
+        localStorage.removeItem('coelho_maluco_best_time');
+        localStorage.removeItem('coelho_maluco_stage_select_unlocked');
       } catch (e) {}
 
+      let state = 'splash', currentLevel = 0, score = 0, carrotHeartCount = 0;
+      let bestScore = 0, bestTimeSec = null, stageSelectUnlocked = false;
       let cameraX = 0, shakeTimer = 0, hitstopTimer = 0, worldWidth = 3540, globalTime = 0;
       let phaseElapsed = 0, totalElapsed = 0, cloudTimer = CLOUD_INTERVAL, cloudDir = -1, cloudWarningTimer = 0, lockHintTimer = 0;
       let floatingClouds = [], particles = [], popups = [], bombs = [], explosions = [], levelData = null;
@@ -1722,27 +1751,16 @@
         return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
       }
       function evaluateEndRecords(isVictory) {
-        const beatScore = score > bestScore;
-        if (beatScore) {
-          bestScore = score;
-          try { localStorage.setItem('coelho_maluco_best', String(bestScore)); } catch (e) {}
-        }
-        if (isVictory && (bestTimeSec === null || totalElapsed > bestTimeSec)) {
-          bestTimeSec = totalElapsed;
-          try { localStorage.setItem('coelho_maluco_best_time', String(bestTimeSec)); } catch (e) {}
-        }
+        const beatScore = score > bestScore; if (beatScore) bestScore = score;
+        if (isVictory && (bestTimeSec === null || totalElapsed > bestTimeSec)) bestTimeSec = totalElapsed;
         let unlockedNow = false;
-        if (isVictory && player.lives >= player.maxLives && !stageSelectUnlocked) {
-          stageSelectUnlocked = true;
-          unlockedNow = true;
-          try { localStorage.setItem('coelho_maluco_stage_select_unlocked', '1'); } catch (e) {}
-        }
+        if (isVictory && player.lives >= player.maxLives && !stageSelectUnlocked) { stageSelectUnlocked = true; unlockedNow = true; }
         return { beatScore, unlockedNow };
       }
       function renderStageSelect() {
         menuBestScoreEl.textContent = String(bestScore).padStart(6, '0'); menuBestTimeEl.textContent = formatTime(bestTimeSec);
         stageButtons.forEach((btn, idx) => { const code = `1-${idx + 1}`; btn.disabled = !stageSelectUnlocked; btn.textContent = stageSelectUnlocked ? code : `🔒 ${code}`; });
-        stageHintEl.textContent = stageSelectUnlocked ? 'Seleção de fases desbloqueada! Escolha qualquer fase para jogar.' : 'Vença as 5 fases com 4/4 ❤️ para liberar a seleção de fases.';
+        stageHintEl.textContent = stageSelectUnlocked ? 'Seleção de fases desbloqueada nesta sessão! Escolha qualquer fase para jogar.' : 'Vença as 5 fases com 4/4 ❤️ para liberar a seleção de fases.';
       }
       function showEndScreen(isVictory, beatScore = false, unlockedNow = false) {
         stopGasHiss(); clearVictoryTimers(); victoryCardShown = false;
@@ -2554,7 +2572,7 @@
           }
           const mem = performance.memory ? { usedHeapMB: Number((performance.memory.usedJSHeapSize / 1048576).toFixed(1)), totalHeapMB: Number((performance.memory.totalJSHeapSize / 1048576).toFixed(1)), heapLimitMB: Number((performance.memory.jsHeapSizeLimit / 1048576).toFixed(1)) } : null;
           return JSON.stringify({
-            elapsedSec: Number(((performance.now() - s.sessionStartMs) / 1000).toFixed(1)), difficulty: currentDifficulty, sampleRate: audioCtx ? audioCtx.sampleRate : null, muted, autoTrimGain, maxParticlesLimit, vaultAttempts, vaultLocked, easterEggBypassActive,
+            elapsedSec: Number(((performance.now() - s.sessionStartMs) / 1000).toFixed(1)), difficulty: currentDifficulty, sampleRate: audioCtx ? audioCtx.sampleRate : null, muted, musicEnabled, sfxEnabled, autoTrimGain, maxParticlesLimit, vaultAttempts, vaultLocked, easterEggBypassActive,
             maxRatio: Number(s.maxRatio.toFixed(2)), maxPeak: Number(s.maxPeak.toFixed(2)), clipCount: s.clipCount, hissSpikes: s.hissSpikes,
             fluidity: { avgFps: avgFrame ? Number((1000 / avgFrame).toFixed(1)) : 0, p1Fps: p99Frame ? Number((1000 / p99Frame).toFixed(1)) : 0, avgFrameMs: Number(avgFrame.toFixed(1)), p95FrameMs: Number(percentile(ft, 0.95).toFixed(1)), p99FrameMs: Number(p99Frame.toFixed(1)), maxFrameMs: Number(s.maxFrameMs.toFixed(1)), jankFrames: s.jankFrames, severeStutters: s.severeStutters, droppedFramesEst: s.droppedFramesEst, longTasks: s.longTasks },
             estrometry: { avgUpdateMs: Number(avgUpd.toFixed(2)), avgRenderMs: Number(avgRnd.toFixed(2)), peakEntities: s.peakEntities, peakParticles: s.peakParticles, peakDrones: s.peakDrones, peakPipeSources: s.peakPipeSources, peakAudioVoices: s.peakAudioVoices },
